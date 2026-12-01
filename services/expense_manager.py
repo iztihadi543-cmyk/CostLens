@@ -46,6 +46,72 @@ class ExpenseManager:
 
         return write_csv("expenses.csv", kolom, self.data)
 
+    def ubah_pengeluaran(
+        self, id_pengeluaran, id_siklus, nama, kategori,
+        tanggal, jumlah, satuan, harga_satuan, keterangan=""
+    ):
+        """
+        Mengubah data pengeluaran berdasarkan ID.
+        """
+
+        validasi_pengeluaran(nama, tanggal, jumlah, harga_satuan)
+
+        pengeluaran_ditemukan = False
+
+        for pengeluaran in self.data:
+            if pengeluaran["id"] == id_pengeluaran:
+
+                total = float(jumlah) * float(harga_satuan)
+
+                pengeluaran["id_siklus"] = id_siklus
+                pengeluaran["nama"] = nama
+                pengeluaran["kategori"] = kategori
+                pengeluaran["tanggal"] = tanggal
+                pengeluaran["jumlah"] = str(jumlah)
+                pengeluaran["satuan"] = satuan
+                pengeluaran["harga_satuan"] = str(harga_satuan)
+                pengeluaran["total"] = str(total)
+                pengeluaran["keterangan"] = keterangan
+
+                pengeluaran_ditemukan = True
+                break
+
+        if not pengeluaran_ditemukan:
+            raise ValueError("Data pengeluaran tidak ditemukan.")
+
+        kolom = [
+            "id", "id_siklus", "nama", "kategori", "tanggal",
+            "jumlah", "satuan", "harga_satuan", "total", "keterangan"
+        ]
+
+        return write_csv("expenses.csv", kolom, self.data)
+
+    def hapus_pengeluaran(self, id_pengeluaran):
+        """
+        Menghapus data pengeluaran berdasarkan ID.
+        """
+
+        data_baru = []
+        pengeluaran_ditemukan = False
+
+        for pengeluaran in self.data:
+            if pengeluaran["id"] == id_pengeluaran:
+                pengeluaran_ditemukan = True
+            else:
+                data_baru.append(pengeluaran)
+
+        if not pengeluaran_ditemukan:
+            raise ValueError("Data pengeluaran tidak ditemukan.")
+
+        self.data = data_baru
+
+        kolom = [
+            "id", "id_siklus", "nama", "kategori", "tanggal",
+            "jumlah", "satuan", "harga_satuan", "total", "keterangan"
+        ]
+
+        return write_csv("expenses.csv", kolom, self.data)
+
     def hitung_total(self, *jumlah_pengeluaran):
         """
         Menghitung total dari beberapa nilai pengeluaran.
@@ -155,3 +221,4 @@ class ExpenseManager:
                 hasil.append(pengeluaran)
 
         return hasil
+

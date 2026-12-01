@@ -72,6 +72,107 @@ class TestExpense(unittest.TestCase):
 
         self.assertEqual(len(hasil), 2)
 
+    # Pengujian ubah pengeluaran
+    def test_ubah_pengeluaran(self):
+        manager = ExpenseManager()
+
+        manager.data = [
+            {
+                "id": "1",
+                "id_siklus": "SKL001",
+                "nama": "Pakan Lele",
+                "kategori": "Pakan",
+                "tanggal": "2026-11-18",
+                "jumlah": "10",
+                "satuan": "kg",
+                "harga_satuan": "15000",
+                "total": "150000",
+                "keterangan": ""
+            }
+        ]
+
+        # Mengganti data penyimpanan dengan fungsi sementara
+        from unittest.mock import patch
+
+        with patch("services.expense_manager.write_csv", return_value=True):
+            hasil = manager.ubah_pengeluaran(
+                "1",
+                "SKL001",
+                "Pakan Lele Premium",
+                "Pakan",
+                "2026-11-19",
+                12,
+                "kg",
+                20000,
+                "Perubahan pembelian"
+            )
+
+        self.assertTrue(hasil)
+        self.assertEqual(manager.data[0]["nama"], "Pakan Lele Premium")
+        self.assertEqual(manager.data[0]["total"], "240000.0")
+
+    def test_ubah_pengeluaran_id_tidak_ditemukan(self):
+        manager = ExpenseManager()
+        manager.data = []
+
+        with self.assertRaises(ValueError):
+            manager.ubah_pengeluaran(
+                "999",
+                "SKL001",
+                "Pakan Lele",
+                "Pakan",
+                "2026-11-19",
+                10,
+                "kg",
+                15000
+            )
+
+    # Pengujian hapus pengeluaran
+    def test_hapus_pengeluaran(self):
+        manager = ExpenseManager()
+
+        manager.data = [
+            {
+                "id": "1",
+                "id_siklus": "SKL001",
+                "nama": "Pakan Lele",
+                "kategori": "Pakan",
+                "tanggal": "2026-11-18",
+                "jumlah": "10",
+                "satuan": "kg",
+                "harga_satuan": "15000",
+                "total": "150000",
+                "keterangan": ""
+            },
+            {
+                "id": "2",
+                "id_siklus": "SKL001",
+                "nama": "Obat Lele",
+                "kategori": "Obat",
+                "tanggal": "2026-11-19",
+                "jumlah": "2",
+                "satuan": "botol",
+                "harga_satuan": "25000",
+                "total": "50000",
+                "keterangan": ""
+            }
+        ]
+
+        from unittest.mock import patch
+
+        with patch("services.expense_manager.write_csv", return_value=True):
+            hasil = manager.hapus_pengeluaran("1")
+
+        self.assertTrue(hasil)
+        self.assertEqual(len(manager.data), 1)
+        self.assertEqual(manager.data[0]["id"], "2")
+
+    def test_hapus_pengeluaran_id_tidak_ditemukan(self):
+        manager = ExpenseManager()
+        manager.data = []
+
+        with self.assertRaises(ValueError):
+            manager.hapus_pengeluaran("999")
 
 if __name__ == "__main__":
     unittest.main()
