@@ -4,7 +4,8 @@ from services.cycle_manager import (
     tampilkan_siklus,
     tambah_siklus,
     selesaikan_siklus,
-    ubah_siklus
+    ubah_siklus,
+    hapus_siklus
 )
 
 from storage.file_handler import read_csv, write_csv
@@ -109,6 +110,50 @@ class TestCycle(unittest.TestCase):
                 "Siklus Kedua",
                 "2026-12-02"
             )
+
+    def test_tambah_siklus_menghindari_id_duplikat_setelah_hapus(self):
+        from unittest.mock import patch
+
+        kolam = [{"id_kolam": "KLM001"}]
+        siklus = [
+            {"id_siklus": "SKL001", "id_kolam": "KLM009", "status": "Selesai"},
+            {"id_siklus": "SKL003", "id_kolam": "KLM008", "status": "Selesai"},
+        ]
+        with patch(
+            "services.cycle_manager.read_csv",
+            side_effect=[kolam, siklus],
+        ):
+            with patch(
+                "services.cycle_manager.write_csv", return_value=True
+            ) as save:
+                tambah_siklus("KLM001", "Siklus Baru", "2026-12-01")
+
+        self.assertEqual(save.call_args[0][2][-1]["id_siklus"], "SKL004")
+
+    def test_hapus_siklus_tanpa_pengeluaran(self):
+        tambah_siklus("KLM_TEST", "Siklus Hapus", "2026-12-01")
+        id_siklus = tampilkan_siklus()[-1]["id_siklus"]
+
+        self.assertTrue(hapus_siklus(id_siklus))
+        self.assertNotIn(
+            id_siklus,
+            [siklus["id_siklus"] for siklus in tampilkan_siklus()]
+        )
+
+    def test_hapus_siklus_dengan_pengeluaran_ditolak(self):
+        from unittest.mock import patch
+
+        tambah_siklus("KLM_TEST", "Siklus Terpakai", "2026-12-01")
+        data_siklus = tampilkan_siklus()
+        id_siklus = data_siklus[-1]["id_siklus"]
+
+        with patch(
+            "services.cycle_manager.read_csv",
+            side_effect=[data_siklus, [{"id_siklus": id_siklus}]],
+        ):
+            with self.assertRaises(ValueError):
+                hapus_siklus(id_siklus)
+
 def test_selesaikan_siklus(self):
     tambah_siklus(
         "KLM_TEST",

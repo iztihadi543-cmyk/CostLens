@@ -1,16 +1,8 @@
-from services.expense_manager import ExpenseManager
+import os
 
-manager = ExpenseManager()
+from ui.interface import main
 
-data = manager.tampilkan_pengeluaran()
 
-print("DAFTAR PENGELUARAN COSTLENS")
-print("===========================")
-
-for pengeluaran in data:
-    print("ID:", pengeluaran["id"])
-    print("Nama:", pengeluaran["nama"])
-    print("Kategori:", pengeluaran["kategori"])
-    print("Tanggal:", pengeluaran["tanggal"])
-    print("Total:", pengeluaran["total"])
-    print("---------------------------")
+if __name__ == "__main__":
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    main()

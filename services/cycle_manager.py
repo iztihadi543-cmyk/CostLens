@@ -41,8 +41,17 @@ def tambah_siklus(
         if siklus["id_kolam"] == id_kolam and siklus["status"] == "Aktif":
             raise ValueError("Kolam masih memiliki siklus aktif.")
 
+    nomor_id = 1
+    for siklus in data_siklus:
+        try:
+            nomor_id = max(
+                nomor_id, int(siklus["id_siklus"].replace("SKL", "")) + 1
+            )
+        except (KeyError, ValueError):
+            continue
+
     data_baru = {
-        "id_siklus": "SKL" + str(len(data_siklus) + 1).zfill(3),
+        "id_siklus": "SKL" + str(nomor_id).zfill(3),
         "id_kolam": id_kolam,
         "nama_siklus": nama_siklus,
         "tanggal_mulai": tanggal_mulai,
@@ -133,3 +142,38 @@ def ubah_siklus(id_siklus, nama_siklus, keterangan=""):
     ]
 
     return write_csv("cycles.csv", kolom, data)
+
+
+def hapus_siklus(id_siklus):
+    """
+    Menghapus siklus yang belum memiliki catatan pengeluaran.
+    """
+
+    data_siklus = read_csv("cycles.csv")
+    data_pengeluaran = read_csv("expenses.csv")
+
+    for pengeluaran in data_pengeluaran:
+        if pengeluaran.get("id_siklus") == id_siklus:
+            raise ValueError(
+                "Siklus tidak dapat dihapus karena memiliki pengeluaran."
+            )
+
+    data_baru = [
+        siklus for siklus in data_siklus
+        if siklus["id_siklus"] != id_siklus
+    ]
+
+    if len(data_baru) == len(data_siklus):
+        return False
+
+    kolom = [
+        "id_siklus",
+        "id_kolam",
+        "nama_siklus",
+        "tanggal_mulai",
+        "tanggal_selesai",
+        "status",
+        "keterangan"
+    ]
+
+    return write_csv("cycles.csv", kolom, data_baru)

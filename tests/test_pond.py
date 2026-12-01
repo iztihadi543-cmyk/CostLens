@@ -55,6 +55,19 @@ class TestPond(unittest.TestCase):
         with self.assertRaises(ValueError):
             tambah_kolam("Kolam Uji", 12, 0)
 
+    def test_tambah_kolam_menghindari_id_duplikat_setelah_hapus(self):
+        from unittest.mock import patch
+
+        data = [
+            {"id_kolam": "KLM001"},
+            {"id_kolam": "KLM003"},
+        ]
+        with patch("services.pond_manager.read_csv", return_value=data):
+            with patch("services.pond_manager.write_csv", return_value=True) as save:
+                tambah_kolam("Kolam Baru", 12, 1000)
+
+        self.assertEqual(save.call_args[0][2][-1]["id_kolam"], "KLM004")
+
 
 if __name__ == "__main__":
     unittest.main()

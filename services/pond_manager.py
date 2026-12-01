@@ -27,8 +27,17 @@ def tambah_kolam(nama_kolam, luas, kapasitas, keterangan=""):
 
     data = read_csv("ponds.csv")
 
+    nomor_id = 1
+    for kolam in data:
+        try:
+            nomor_id = max(
+                nomor_id, int(kolam["id_kolam"].replace("KLM", "")) + 1
+            )
+        except (KeyError, ValueError):
+            continue
+
     data_baru = {
-        "id_kolam": "KLM" + str(len(data) + 1).zfill(3),
+        "id_kolam": "KLM" + str(nomor_id).zfill(3),
         "nama_kolam": nama_kolam,
         "luas": str(luas),
         "kapasitas": str(kapasitas),

@@ -24,8 +24,15 @@ class ExpenseManager:
 
         total = float(jumlah) * float(harga_satuan)
 
+        next_id = 1
+        for pengeluaran in self.data:
+            try:
+                next_id = max(next_id, int(pengeluaran.get("id", "0")) + 1)
+            except ValueError:
+                continue
+
         data_baru = {
-            "id": str(len(self.data) + 1),
+            "id": str(next_id),
             "id_siklus": id_siklus,
             "nama": nama,
             "kategori": kategori,

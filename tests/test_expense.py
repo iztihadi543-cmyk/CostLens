@@ -174,5 +174,21 @@ class TestExpense(unittest.TestCase):
         with self.assertRaises(ValueError):
             manager.hapus_pengeluaran("999")
 
+    def test_tambah_pengeluaran_menggunakan_id_diatas_maksimum(self):
+        manager = ExpenseManager()
+        manager.data = [
+            {"id": "1"},
+            {"id": "3"},
+        ]
+
+        from unittest.mock import patch
+
+        with patch("services.expense_manager.write_csv", return_value=True):
+            manager.tambah_pengeluaran(
+                "SKL001", "Pakan", "Pakan", "2026-11-20", 1, "kg", 1000
+            )
+
+        self.assertEqual(manager.data[-1]["id"], "4")
+
 if __name__ == "__main__":
     unittest.main()
